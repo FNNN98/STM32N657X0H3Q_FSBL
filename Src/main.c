@@ -19,27 +19,82 @@
 #include <stdint.h>
 #include <core_cm55.h>
 #include <stm32n657xx.h>
+#include "com_ext.h"
 
-#if !defined(__SOFT_FP__) && defined(__ARM_FP)
-  #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
-#endif
-#warning "Secure / Non-Secure regions are not initialized. Please add code to properly initialize the Secure / Non-secure regions. This can be ignored if you know what you are doing."
+static void hw_init (void)
+{
+
+  /* Enable FPU */
+  SCB->CPACR |= ((3UL << 20U)|(3UL << 22U));  	 /* set CP10 and CP11 Full Access */
+  SCB_NS->CPACR |= ((3UL << 20U)|(3UL << 22U));  /* set CP10 and CP11 Full Access */
+//
+// /* Power on ICACHE */
+// MEMSYSCTL->MSCR |= MEMSYSCTL_MSCR_ICACTIVE_Msk;
+//
+// /* Set back system and CPU clock source to HSI */
+// __HAL_RCC_CPUCLK_CONFIG(RCC_CPUCLKSOURCE_HSI);
+// __HAL_RCC_SYSCLK_CONFIG(RCC_SYSCLKSOURCE_HSI);
+//
+// HAL_Init();
+//
+// SCB_EnableICache();
+//
+//if defined(USE_DCACHE)
+// /* Power on DCACHE */
+// MEMSYSCTL->MSCR |= MEMSYSCTL_MSCR_DCACTIVE_Msk;
+// SCB_EnableDCache();
+//endif
+//
+// SystemClock_Config();
+//
+// CONSOLE_Config();
+//
+// NPURam_enable();
+//
+// Fuse_Programming();
+//
+// NPUCache_config();
+//
+// /*** External NOR Flash *********************************************/
+// BSP_XSPI_NOR_Init_t NOR_Init;
+// NOR_Init.InterfaceMode = BSP_XSPI_NOR_OPI_MODE;
+// NOR_Init.TransferRate = BSP_XSPI_NOR_DTR_TRANSFER;
+// BSP_XSPI_NOR_Init(0, &NOR_Init);
+// BSP_XSPI_NOR_EnableMemoryMappedMode(0);
+//
+// /* Set all required IPs as secure privileged */
+// Security_Config();
+//
+// IAC_Config();
+// set_clk_sleep_mode();
+//
+//
+}
 
 int main(void)
 {
 
-	SCB->CPACR |= ((3UL << 20U)|(3UL << 22U));  /* set CP10 and CP11 Full Access */
+	/*** App header *************************************************************/
+	printf("========================================\n");
+	printf("STM32N6-Project \n");
+	printf("Compiler: GCC %d.%d.%d\n", __GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__);
+	printf("C Standard: ");
+    #if __STDC_VERSION__ >= 201710L
+        printf("C18/C17\r\n");
+    #elif __STDC_VERSION__ >= 201112L
+        printf("C11\r\n");
+    #elif __STDC_VERSION__ >= 199901L
+        printf("C99\r\n");
+    #else
+        printf("C90 or older\r\n");
+    #endif
+	printf("========================================\n");
 
-	SCB_NS->CPACR |= ((3UL << 20U)|(3UL << 22U));  /* set CP10 and CP11 Full Access */
-	/**
-	 * Add code here for initializing the non-secure stack pointer
-	 * and then perform the jump to the non-secure reset handler
-	 */
+	hw_init();
 
-    /* Loop forever */
-	  unsigned int i = 0u;
+	uint32_t i = 0u;
 	  /* Loop forever */
-	  while (1)s
+	  while (1)
 	  {
 	  	i++;
 	  	if (i == 0xFFFFFFFFu)
